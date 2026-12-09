@@ -1,0 +1,29 @@
+# Secrets and local data
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Build output and tools
+staticfiles/
+static/css/tailwind.css
+.django_tailwind_cli/
+
+# Vercel CLI (created by `vercel link` / `vercel env pull`; holds project ids and secrets)
+.vercel/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Backups
+*.zip

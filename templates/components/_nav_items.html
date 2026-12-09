@@ -1,0 +1,9 @@
+{% comment %}Sidebar entries. Every link points to a working page.{% endcomment %}
+{% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+<a class="sw-nav-link" href="{% url 'core:home' %}"{% if ns == 'core' %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="layout-dashboard" %}Dashboard</a>
+<a class="sw-nav-link" href="{% url 'transactions:list' %}"{% if ns == 'transactions' and 'category' not in url %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="arrow-left-right" %}Transactions</a>
+<a class="sw-nav-link" href="{% url 'transactions:category_list' %}"{% if ns == 'transactions' and 'category' in url %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="tag" %}Categories</a>
+<a class="sw-nav-link" href="{% url 'budgets:list' %}"{% if ns == 'budgets' %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="pie-chart" %}Budgets</a>
+<a class="sw-nav-link" href="{% url 'goals:list' %}"{% if ns == 'goals' %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="piggy-bank" %}Savings Goals</a>
+<a class="sw-nav-link" href="{% url 'reports:summary' %}"{% if ns == 'reports' %} aria-current="page"{% endif %}>{% include "components/_icon.html" with name="bar-chart-3" %}Reports</a>
+{% endwith %}

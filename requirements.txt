@@ -1,0 +1,4 @@
+# Vercel looks for requirements.txt in the project root (the folder with manage.py).
+# The real, pinned production list lives in requirements/prod.txt (which includes base.txt);
+# this file only points to it so there is one list to maintain.
+-r requirements/prod.txt

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} budget · SpendWise{% endblock %}
+{% block page_title %}{% if editing %}Edit budget{% else %}Add budget{% endif %}{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">{% if editing %}Edit budget{% else %}Add budget{% endif %}</h1>
+<form method="post" class="sw-card mx-auto max-w-xl space-y-4" novalidate>
+  {% csrf_token %}
+  {% include "components/_form_errors.html" %}
+  {% include "components/_field.html" with field=form.month %}
+  {% include "components/_field.html" with field=form.category %}
+  {% include "components/_field.html" with field=form.amount %}
+  {% if editing %}<p class="text-xs text-sw-ink-3">Month and category cannot be changed. Delete this budget and create a new one if needed.</p>{% endif %}
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="sw-btn sw-btn-primary">{% if editing %}Save changes{% else %}Save budget{% endif %}</button>
+    <a href="{% url 'budgets:list' %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

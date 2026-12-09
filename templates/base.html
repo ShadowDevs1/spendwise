@@ -1,0 +1,89 @@
+{% load static tailwind_cli %}<!DOCTYPE html>
+<html lang="en" data-theme-preference="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SpendWise{% endblock %}</title>
+  <meta name="color-scheme" content="light dark">
+
+  {# Apply the saved theme BEFORE first paint so there is no flash (T22). #}
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("sw-theme") || "light";
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+        document.documentElement.dataset.themePreference = pref;
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  {% tailwind_css %}
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sw-surface focus:px-3 focus:py-2">Skip to content</a>
+
+  {# Desktop sidebar (>= 1024px) #}
+  <aside class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-sw-line bg-sw-surface lg:flex" aria-label="Main navigation">
+    <div class="flex h-16 items-center gap-2 px-5 text-sw-primary-text">
+      {% include "components/_icon.html" with name="wallet" class="h-6 w-6" %}
+      <span class="text-lg font-semibold tracking-tight text-sw-ink">SpendWise</span>
+    </div>
+    <nav class="flex-1 space-y-1 px-3 py-2">{% include "components/_nav_items.html" %}</nav>
+    <div class="space-y-1 border-t border-sw-line px-3 py-3">
+      {% if user.is_authenticated %}
+      <p class="truncate px-3 text-xs text-sw-ink-3" title="{{ user.email }}">{{ user.email }}</p>
+      <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit" class="sw-nav-link w-full">{% include "components/_icon.html" with name="settings" %}Sign out</button></form>
+      {% else %}
+      <a class="sw-nav-link" href="{% url 'admin:login' %}">{% include "components/_icon.html" with name="settings" %}Sign in</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="lg:pl-60">
+    {# Top utility bar #}
+    <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-sw-line bg-sw-surface px-4 lg:h-16 lg:px-8">
+      <div class="flex items-center gap-2 lg:hidden text-sw-primary-text">
+        {% include "components/_icon.html" with name="wallet" class="h-6 w-6" %}
+        <span class="font-semibold text-sw-ink">SpendWise</span>
+      </div>
+      <h1 class="hidden text-2xl font-semibold tracking-tight lg:block">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="flex items-center gap-2">
+        <span class="hidden rounded-full border border-sw-line bg-sw-subtle px-3 py-1 text-xs font-medium text-sw-ink-2 sm:inline">{{ currency }} · Asia/Karachi</span>
+        <button type="button" class="sw-btn sw-btn-secondary !px-3" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
+          <span class="dark:hidden">{% include "components/_icon.html" with name="moon" %}</span>
+          <span class="hidden dark:inline">{% include "components/_icon.html" with name="sun" %}</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-6xl px-4 py-6 pb-24 lg:px-8 lg:pb-10">
+      {% if messages %}
+      <div class="mb-4 space-y-2" role="status">
+        {% for message in messages %}
+        <div class="rounded-md border px-4 py-3 text-sm {% if message.level_tag == 'error' %}border-sw-danger bg-sw-danger-bg text-sw-danger{% elif message.level_tag == 'warning' %}border-sw-warning bg-sw-warning-bg text-sw-warning{% else %}border-sw-income bg-sw-income-bg text-sw-income{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {# Mobile bottom navigation (< 1024px): five working links #}
+  <nav class="fixed inset-x-0 bottom-0 z-30 flex border-t border-sw-line bg-sw-surface lg:hidden" aria-label="Mobile navigation">
+    {% with ns=request.resolver_match.namespace %}
+    <a href="{% url 'core:home' %}" class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium {% if ns == 'core' %}text-sw-primary-text{% else %}text-sw-ink-3{% endif %}">{% include "components/_icon.html" with name="layout-dashboard" %}Home</a>
+    <a href="{% url 'transactions:list' %}" class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium {% if ns == 'transactions' %}text-sw-primary-text{% else %}text-sw-ink-3{% endif %}">{% include "components/_icon.html" with name="arrow-left-right" %}Activity</a>
+    <a href="{% url 'budgets:list' %}" class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium {% if ns == 'budgets' %}text-sw-primary-text{% else %}text-sw-ink-3{% endif %}">{% include "components/_icon.html" with name="pie-chart" %}Budgets</a>
+    <a href="{% url 'goals:list' %}" class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium {% if ns == 'goals' %}text-sw-primary-text{% else %}text-sw-ink-3{% endif %}">{% include "components/_icon.html" with name="piggy-bank" %}Goals</a>
+    <a href="{% url 'reports:summary' %}" class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium {% if ns == 'reports' %}text-sw-primary-text{% else %}text-sw-ink-3{% endif %}">{% include "components/_icon.html" with name="bar-chart-3" %}Reports</a>
+    {% endwith %}
+  </nav>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

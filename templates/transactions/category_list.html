@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Categories · SpendWise{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold tracking-tight lg:hidden">Categories</h1>
+  <p class="hidden text-sw-ink-2 lg:block">Group your income and expenses.</p>
+  <a href="{% url 'transactions:category_create' %}" class="sw-btn sw-btn-primary">Add category</a>
+</div>
+<div class="grid gap-4 lg:grid-cols-2">
+  <section class="sw-card" aria-labelledby="exp-h">
+    <h2 id="exp-h" class="mb-3 text-lg font-semibold">Expense categories</h2>
+    {% include "transactions/_category_rows.html" with items=expense_categories %}
+  </section>
+  <section class="sw-card" aria-labelledby="inc-h">
+    <h2 id="inc-h" class="mb-3 text-lg font-semibold">Income categories</h2>
+    {% include "transactions/_category_rows.html" with items=income_categories %}
+  </section>
+</div>
+{% endblock %}

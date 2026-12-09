@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete goal · SpendWise{% endblock %}
+{% block page_title %}Delete goal{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">Delete goal</h1>
+<div class="sw-card mx-auto max-w-xl">
+  <p class="font-medium">Delete “{{ goal.name }}”?</p>
+  <p class="mt-1 text-sw-ink-2">{% if count %}Its {{ count }} contribution{{ count|pluralize }} will be deleted too. {% endif %}Archiving keeps your history instead. This cannot be undone.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}
+    <button type="submit" class="sw-btn sw-btn-primary" style="background: var(--sw-danger-solid)">Delete goal</button>
+    <a href="{% url 'goals:detail' goal.pk %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

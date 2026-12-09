@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load sw %}
+{% block title %}Transactions · SpendWise{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold tracking-tight lg:hidden">Transactions</h1>
+  <p class="hidden text-sw-ink-2 lg:block">Every income and expense you have recorded.</p>
+  <a href="{% url 'transactions:create' %}" class="sw-btn sw-btn-primary">Add transaction</a>
+</div>
+
+<form method="get" class="sw-card mb-4" aria-label="Filter transactions">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="sm:col-span-2 lg:col-span-2">
+      <label for="id_q" class="mb-1 block text-sm font-medium">Search</label>
+      <input id="id_q" name="q" type="search" value="{{ form.q.value|default:'' }}" placeholder="Description, category or source" class="w-full rounded-md border border-sw-control bg-sw-surface px-3 py-2 min-h-11">
+    </div>
+    <div><label for="id_kind" class="mb-1 block text-sm font-medium">Type</label>{{ form.kind }}</div>
+    <div><label for="id_category" class="mb-1 block text-sm font-medium">Category</label>{{ form.category }}</div>
+    <div><label for="id_date_from" class="mb-1 block text-sm font-medium">From</label><input id="id_date_from" type="date" name="date_from" value="{{ form.date_from.value|default:'' }}" class="w-full rounded-md border border-sw-control bg-sw-surface px-3 py-2 min-h-11"></div>
+    <div><label for="id_date_to" class="mb-1 block text-sm font-medium">To</label><input id="id_date_to" type="date" name="date_to" value="{{ form.date_to.value|default:'' }}" class="w-full rounded-md border border-sw-control bg-sw-surface px-3 py-2 min-h-11"></div>
+  </div>
+  <div class="mt-3 flex flex-wrap items-end gap-3">
+    <div><label for="id_status" class="mb-1 block text-sm font-medium">Status</label>{{ form.status }}</div>
+    <button type="submit" class="sw-btn sw-btn-primary">Apply filters</button>
+    {% if filtering %}<a href="{% url 'transactions:list' %}" class="sw-btn sw-btn-secondary">Clear</a>{% endif %}
+  </div>
+  {% if form.errors %}<p class="mt-2 text-sm text-sw-danger" role="alert">Some filters were not valid and were ignored: check the dates.</p>{% endif %}
+</form>
+
+<div class="mb-4 grid gap-3 sm:grid-cols-3">
+  <div class="sw-card"><p class="text-xs font-semibold uppercase tracking-wider text-sw-ink-3">Income (counted)</p><p class="mt-1 text-xl font-bold tabular-nums text-sw-income">{{ totals.income|money:currency }}</p></div>
+  <div class="sw-card"><p class="text-xs font-semibold uppercase tracking-wider text-sw-ink-3">Expenses (counted)</p><p class="mt-1 text-xl font-bold tabular-nums text-sw-danger">{{ totals.expense|money:currency }}</p></div>
+  <div class="sw-card"><p class="text-xs font-semibold uppercase tracking-wider text-sw-ink-3">Net (counted)</p><p class="mt-1 text-xl font-bold tabular-nums">{{ totals.net|money:currency }}</p></div>
+</div>
+<p class="mb-2 text-xs text-sw-ink-3">Totals cover the {{ result_count }} matching transaction{{ result_count|pluralize }} dated today or earlier. Upcoming ones are listed but not counted until their date.</p>
+
+{% if page.object_list %}
+<div class="sw-card !p-0 overflow-hidden">
+  <ul class="divide-y divide-sw-line">
+    {% for t in page.object_list %}
+    <li class="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
+      <span class="inline-block h-3 w-3 shrink-0 rounded-full" style="background: {{ t.category.color }}" aria-hidden="true"></span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate font-medium">{{ t.description|default:t.category.name }}</p>
+        <p class="text-xs text-sw-ink-3">{{ t.category.name }} · <span class="tabular-nums">{{ t.date|date:"j M Y" }}</span> · {{ t.get_payment_method_display }}{% if t.source %} · {{ t.source }}{% endif %}
+          {% if t.is_upcoming %}<span class="ml-1 rounded-full bg-sw-upcoming-bg px-2 py-0.5 font-medium text-sw-upcoming">Upcoming</span>{% endif %}</p>
+      </div>
+      <p class="font-semibold tabular-nums {% if t.kind == 'income' %}text-sw-income{% else %}text-sw-danger{% endif %}">{% if t.kind == 'income' %}+{% else %}−{% endif %}{{ t.amount|money:currency }}</p>
+      <div class="flex gap-2">
+        <a href="{% url 'transactions:edit' t.pk %}" class="sw-btn sw-btn-secondary !min-h-9 !px-3" aria-label="Edit transaction">Edit</a>
+        <a href="{% url 'transactions:delete' t.pk %}" class="sw-btn sw-btn-secondary !min-h-9 !px-3" aria-label="Delete transaction">Delete</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="sw-card text-center">
+  {% if has_any %}
+    <p class="font-medium">No transactions match these filters.</p>
+    <p class="mt-1 text-sw-ink-2">Try widening the dates or clearing the filters.</p>
+    <a href="{% url 'transactions:list' %}" class="sw-btn sw-btn-secondary mt-4">Clear filters</a>
+  {% else %}
+    <p class="font-medium">No transactions yet.</p>
+    <p class="mt-1 text-sw-ink-2">Add your first income or expense and it will appear here and on the dashboard.</p>
+    <a href="{% url 'transactions:create' %}" class="sw-btn sw-btn-primary mt-4">Add your first transaction</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% if items %}
+<ul class="divide-y divide-sw-line">
+  {% for c in items %}
+  <li class="flex items-center gap-3 py-2">
+    <span class="inline-block h-3 w-3 rounded-full" style="background: {{ c.color }}" aria-hidden="true"></span>
+    <span class="flex-1 font-medium">{{ c.name }}</span>
+    <a href="{% url 'transactions:category_edit' c.pk %}" class="sw-btn sw-btn-secondary !min-h-9 !px-3">Edit</a>
+    <a href="{% url 'transactions:category_delete' c.pk %}" class="sw-btn sw-btn-secondary !min-h-9 !px-3">Delete</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-sw-ink-2">No categories of this type yet.</p>
+{% endif %}

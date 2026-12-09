@@ -1,0 +1,4 @@
+# Runtime dependencies shared by every environment. Versions are pinned (T28-T30).
+Django==5.2.20          # 5.2 LTS (security fixes until April 2028)
+django-tailwind-cli==4.10.1
+python-decouple==3.8

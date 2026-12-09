@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Budgets · SpendWise{% endblock %}
+{% block page_title %}Budgets{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold tracking-tight lg:hidden">Budgets</h1>
+  <nav class="flex items-center gap-2" aria-label="Choose month">
+    <a href="?month={{ prev_month|date:'Y-m' }}" class="sw-btn sw-btn-secondary !px-3" aria-label="Previous month">&larr;</a>
+    <span class="min-w-32 text-center font-semibold tabular-nums">{{ month|date:"F Y" }}</span>
+    <a href="?month={{ next_month|date:'Y-m' }}" class="sw-btn sw-btn-secondary !px-3" aria-label="Next month">&rarr;</a>
+  </nav>
+  <a href="{% url 'budgets:create' %}?month={{ month|date:'Y-m' }}" class="sw-btn sw-btn-primary">Add budget</a>
+</div>
+
+<p class="mb-4 text-sm text-sw-ink-2">Spent is calculated from your counted expenses in the month. You are warned at {{ threshold }}% of a budget. Budgets are created manually each month.</p>
+
+{% if has_any %}
+  {% if overall %}
+  <section class="sw-card mb-4" aria-label="Overall monthly budget">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-sw-ink-3">Overall budget (all expenses)</p>
+    {% with r=overall %}{% include "budgets/_progress_row.html" %}{% endwith %}
+  </section>
+  {% else %}
+  <section class="sw-card mb-4 text-sw-ink-2">No overall budget for {{ month|date:"F Y" }}. <a class="font-medium text-sw-primary-text" href="{% url 'budgets:create' %}?month={{ month|date:'Y-m' }}">Add one</a>.</section>
+  {% endif %}
+
+  {% if category_rows %}
+  <div class="grid gap-4 md:grid-cols-2">
+    {% for r in category_rows %}
+    <section class="sw-card" aria-label="{{ r.name }} budget">{% include "budgets/_progress_row.html" %}</section>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+<div class="sw-card text-center">
+  <p class="font-medium">No budgets for {{ month|date:"F Y" }}.</p>
+  <p class="mt-1 text-sw-ink-2">Set an overall limit or a limit for one expense category. Progress comes from your real expenses.</p>
+  <a href="{% url 'budgets:create' %}?month={{ month|date:'Y-m' }}" class="sw-btn sw-btn-primary mt-4">Create a budget</a>
+</div>
+{% endif %}
+{% endblock %}

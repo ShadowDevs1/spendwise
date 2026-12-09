@@ -1,0 +1,7 @@
+{% comment %}Renders one form field: label, control, help, errors. Usage: include "components/_field.html" with field=form.name{% endcomment %}
+<div class="{{ class }}">
+  <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium text-sw-ink">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="mt-1 text-xs text-sw-ink-3">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="mt-1 text-sm text-sw-danger" role="alert">{{ error }}</p>{% endfor %}
+</div>

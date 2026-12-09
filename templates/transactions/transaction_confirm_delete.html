@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load sw %}
+{% block title %}Delete transaction · SpendWise{% endblock %}
+{% block page_title %}Delete transaction{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">Delete transaction</h1>
+<div class="sw-card mx-auto max-w-xl">
+  <p class="font-medium">Delete this {{ txn.kind }} of {{ txn.amount|money:currency }} on {{ txn.date|date:"j M Y" }}?</p>
+  <p class="mt-1 text-sw-ink-2">{{ txn.category.name }}{% if txn.description %} · {{ txn.description }}{% endif %}. Totals and budgets update immediately. This cannot be undone.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}
+    <button type="submit" class="sw-btn sw-btn-primary" style="background: var(--sw-danger-solid)">Delete transaction</button>
+    <a href="{% url 'transactions:list' %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

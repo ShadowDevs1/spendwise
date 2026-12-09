@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} transaction · SpendWise{% endblock %}
+{% block page_title %}{% if editing %}Edit transaction{% else %}Add transaction{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">{% if editing %}Edit transaction{% else %}Add transaction{% endif %}</h1>
+<form method="post" class="sw-card mx-auto max-w-xl space-y-4" novalidate>
+  {% csrf_token %}
+  {% include "components/_form_errors.html" %}
+
+  <fieldset>
+    <legend class="mb-1 text-sm font-medium">Type</legend>
+    <div class="flex gap-3" id="kind-group">
+      {% for radio in form.kind %}
+      <label class="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-sw-control px-3 font-medium has-[:checked]:border-sw-primary has-[:checked]:bg-sw-primary-soft has-[:checked]:text-sw-primary-text">
+        {{ radio.tag }} {{ radio.choice_label }}
+      </label>
+      {% endfor %}
+    </div>
+    {% for e in form.kind.errors %}<p class="mt-1 text-sm text-sw-danger" role="alert">{{ e }}</p>{% endfor %}
+  </fieldset>
+
+  {% include "components/_field.html" with field=form.amount %}
+  {% include "components/_field.html" with field=form.category %}
+  {% include "components/_field.html" with field=form.date %}
+  <p class="-mt-2 text-xs text-sw-ink-3">A date after today saves the entry as <strong>Upcoming</strong>: it is listed but not counted until that day.</p>
+  {% include "components/_field.html" with field=form.description %}
+  {% include "components/_field.html" with field=form.payment_method %}
+  <div id="source-row">{% include "components/_field.html" with field=form.source %}</div>
+
+  <div class="flex flex-wrap gap-3 pt-2">
+    <button type="submit" class="sw-btn sw-btn-primary">{% if editing %}Save changes{% else %}Add transaction{% endif %}</button>
+    <a href="{% url 'transactions:list' %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Show only categories of the chosen type, and the income source only for income.
+  (function () {
+    var radios = document.querySelectorAll('input[name="kind"]');
+    var select = document.getElementById('id_category');
+    var sourceRow = document.getElementById('source-row');
+    function current() {
+      var c = document.querySelector('input[name="kind"]:checked');
+      return c ? c.value : 'expense';
+    }
+    function sync() {
+      var kind = current();
+      Array.prototype.forEach.call(select.options, function (o) {
+        var k = o.getAttribute('data-kind');
+        var show = !k || k === kind;
+        o.hidden = !show; o.disabled = !show;
+      });
+      var sel = select.options[select.selectedIndex];
+      if (sel && sel.getAttribute('data-kind') && sel.getAttribute('data-kind') !== kind) select.value = '';
+      sourceRow.hidden = kind !== 'income';
+    }
+    Array.prototype.forEach.call(radios, function (r) { r.addEventListener('change', sync); });
+    sync();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}New{% endif %} goal · SpendWise{% endblock %}
+{% block page_title %}{% if editing %}Edit goal{% else %}New savings goal{% endif %}{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">{% if editing %}Edit goal{% else %}New savings goal{% endif %}</h1>
+<form method="post" class="sw-card mx-auto max-w-xl space-y-4" novalidate>
+  {% csrf_token %}
+  {% include "components/_form_errors.html" %}
+  {% include "components/_field.html" with field=form.name %}
+  {% include "components/_field.html" with field=form.target_amount %}
+  {% include "components/_field.html" with field=form.deadline %}
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="sw-btn sw-btn-primary">{% if editing %}Save changes{% else %}Create goal{% endif %}</button>
+    <a href="{% url 'goals:list' %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

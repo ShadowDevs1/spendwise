@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load sw %}
+{% block title %}Delete budget · SpendWise{% endblock %}
+{% block page_title %}Delete budget{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">Delete budget</h1>
+<div class="sw-card mx-auto max-w-xl">
+  <p class="font-medium">Delete the {% if budget.category %}{{ budget.category.name }}{% else %}overall{% endif %} budget of {{ budget.amount|money:currency }} for {{ budget.month|date:"F Y" }}?</p>
+  <p class="mt-1 text-sw-ink-2">Your transactions are not affected.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}
+    <button type="submit" class="sw-btn sw-btn-primary" style="background: var(--sw-danger-solid)">Delete budget</button>
+    <a href="{% url 'budgets:list' %}?month={{ budget.month|date:'Y-m' }}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

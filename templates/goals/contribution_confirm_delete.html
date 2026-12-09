@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load sw %}
+{% block title %}Delete contribution · SpendWise{% endblock %}
+{% block page_title %}Delete contribution{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">Delete contribution</h1>
+<div class="sw-card mx-auto max-w-xl">
+  <p class="font-medium">Delete the {{ contribution.amount|money:currency }} contribution of {{ contribution.date|date:"j M Y" }} to “{{ contribution.goal.name }}”?</p>
+  <p class="mt-1 text-sw-ink-2">The goal's progress will go down by that amount.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}
+    <button type="submit" class="sw-btn sw-btn-primary" style="background: var(--sw-danger-solid)">Delete contribution</button>
+    <a href="{% url 'goals:detail' contribution.goal_id %}" class="sw-btn sw-btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

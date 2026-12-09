@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete category · SpendWise{% endblock %}
+{% block page_title %}Delete category{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold tracking-tight lg:hidden">Delete category</h1>
+<div class="sw-card mx-auto max-w-xl">
+  {% if in_use %}
+    <p class="font-medium">“{{ category.name }}” cannot be deleted.</p>
+    <p class="mt-1 text-sw-ink-2">It is used by {{ in_use }} transaction{{ in_use|pluralize }}. Move or delete those transactions first.</p>
+    <a href="{% url 'transactions:category_list' %}" class="sw-btn sw-btn-secondary mt-5">Back to categories</a>
+  {% else %}
+    <p class="font-medium">Delete “{{ category.name }}”?</p>
+    <p class="mt-1 text-sw-ink-2">No transactions use it.{% if budgets %} Its {{ budgets }} budget{{ budgets|pluralize }} will be deleted too.{% endif %}</p>
+    <form method="post" class="mt-5 flex gap-3">{% csrf_token %}
+      <button type="submit" class="sw-btn sw-btn-primary" style="background: var(--sw-danger-solid)">Delete category</button>
+      <a href="{% url 'transactions:category_list' %}" class="sw-btn sw-btn-secondary">Cancel</a>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

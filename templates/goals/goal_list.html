@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load sw %}
+{% block title %}Savings goals · SpendWise{% endblock %}
+{% block page_title %}Savings goals{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold tracking-tight lg:hidden">Savings goals</h1>
+  <p class="hidden text-sw-ink-2 lg:block">Total saved toward goals: <strong class="tabular-nums text-sw-ink">{{ saved|money:currency }}</strong>. Contributions are kept separate from expenses.</p>
+  <a href="{% url 'goals:create' %}" class="sw-btn sw-btn-primary">New goal</a>
+</div>
+<p class="mb-4 text-sm text-sw-ink-2 lg:hidden">Total saved: <strong class="tabular-nums">{{ saved|money:currency }}</strong></p>
+
+{% if active %}
+<div class="grid gap-4 md:grid-cols-2">
+  {% for p in active %}{% include "goals/_goal_card.html" %}{% endfor %}
+</div>
+{% else %}
+<div class="sw-card text-center">
+  <p class="font-medium">No savings goals yet.</p>
+  <p class="mt-1 text-sw-ink-2">Create a goal, then add contributions as you save. Progress is calculated from your real contributions.</p>
+  <a href="{% url 'goals:create' %}" class="sw-btn sw-btn-primary mt-4">Create your first goal</a>
+</div>
+{% endif %}
+
+{% if archived %}
+<h2 class="mb-3 mt-8 text-lg font-semibold">Archived goals</h2>
+<div class="grid gap-4 md:grid-cols-2">
+  {% for p in archived %}{% include "goals/_goal_card.html" %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

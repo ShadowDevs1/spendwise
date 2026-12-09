@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p static/css && python manage.py tailwind build && python manage.py collectstatic --noinput"
+}

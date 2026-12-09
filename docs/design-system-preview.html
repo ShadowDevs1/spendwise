@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendWise — Phase 3 Design System Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sw-bg-canvas: #F8FAFC;
+      --sw-bg-surface: #FFFFFF;
+      --sw-bg-subtle: #F1F5F9;
+      --sw-bg-disabled: #E2E8F0;
+      --sw-border-subtle: #E2E8F0;
+      --sw-border-control: #64748B;
+      --sw-text-primary: #0F172A;
+      --sw-text-secondary: #475569;
+      --sw-text-muted: #64748B;
+      --sw-primary: #1E40AF;
+      --sw-primary-hover: #1D4ED8;
+      --sw-primary-text: #1E40AF;
+      --sw-primary-soft: #EFF6FF;
+      --sw-focus-ring: #1E40AF;
+      --sw-income-fg: #047857;
+      --sw-income-bg: #ECFDF5;
+      --sw-income-badge-fg: #065F46;
+      --sw-danger-fg: #9F2B2B;
+      --sw-danger-bg: #FDF2F2;
+      --sw-danger-badge-fg: #8B2626;
+      --sw-danger-solid: #9F2B2B;
+      --sw-warning-fg: #B45309;
+      --sw-warning-bg: #FFFBEB;
+      --sw-warning-badge-fg: #92400E;
+      --sw-upcoming-fg: #1E40AF;
+      --sw-upcoming-bg: #EFF6FF;
+      --sw-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark {
+      --sw-bg-canvas: #0F172A;
+      --sw-bg-surface: #192134;
+      --sw-bg-subtle: #1E293B;
+      --sw-bg-disabled: #243047;
+      --sw-border-subtle: #2D3A52;
+      --sw-border-control: #64748B;
+      --sw-text-primary: #F1F5F9;
+      --sw-text-secondary: #CBD5E1;
+      --sw-text-muted: #94A3B8;
+      --sw-primary: #2563EB;
+      --sw-primary-hover: #1D4ED8;
+      --sw-primary-text: #60A5FA;
+      --sw-primary-soft: #172554;
+      --sw-focus-ring: #60A5FA;
+      --sw-income-fg: #34D399;
+      --sw-income-bg: #0B2E26;
+      --sw-income-badge-fg: #6EE7B7;
+      --sw-danger-fg: #E28080;
+      --sw-danger-bg: #351B1F;
+      --sw-danger-badge-fg: #F2A2A2;
+      --sw-danger-solid: #9F2B2B;
+      --sw-warning-fg: #FBBF24;
+      --sw-warning-bg: #33250B;
+      --sw-warning-badge-fg: #FCD34D;
+      --sw-upcoming-fg: #93C5FD;
+      --sw-upcoming-bg: #172554;
+      --sw-shadow-card: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--sw-bg-canvas);
+      color: var(--sw-text-primary);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums lining-nums; }
+    :focus-visible {
+      outline: 2px solid var(--sw-focus-ring);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--sw-primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 8px; }
+
+    /* Layout Shell */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--sw-bg-surface);
+      border-right: 1px solid var(--sw-border-subtle);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--sw-text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .nav-link:hover { background: var(--sw-bg-subtle); color: var(--sw-text-primary); }
+    .nav-link.active {
+      background: var(--sw-primary-soft);
+      color: var(--sw-primary-text);
+      font-weight: 600;
+    }
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 64px;
+      background: var(--sw-bg-surface);
+      border-bottom: 1px solid var(--sw-border-subtle);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .content {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Typography & Cards */
+    h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
+    h2 { margin: 0 0 12px; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+    .muted { color: var(--sw-text-muted); }
+    .secondary { color: var(--sw-text-secondary); }
+    .card {
+      background: var(--sw-bg-surface);
+      border: 1px solid var(--sw-border-subtle);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: var(--sw-shadow-card);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* KPI */
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sw-text-muted);
+    }
+    .kpi-value {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 8px 0 6px;
+    }
+    .income-text { color: var(--sw-income-fg); }
+    .danger-text { color: var(--sw-danger-fg); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+    .btn-primary { background: var(--sw-primary); color: #fff; }
+    .btn-primary:hover { background: var(--sw-primary-hover); }
+    .btn-secondary {
+      background: var(--sw-bg-surface);
+      border-color: var(--sw-border-control);
+      color: var(--sw-text-primary);
+    }
+    .btn-secondary:hover { background: var(--sw-bg-subtle); }
+    .btn-danger { background: var(--sw-danger-solid); color: #fff; }
+    .btn-danger:hover { opacity: 0.92; }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-income { background: var(--sw-income-bg); color: var(--sw-income-badge-fg); }
+    .badge-danger { background: var(--sw-danger-bg); color: var(--sw-danger-badge-fg); }
+    .badge-warning { background: var(--sw-warning-bg); color: var(--sw-warning-badge-fg); }
+    .badge-upcoming { background: var(--sw-upcoming-bg); color: var(--sw-upcoming-fg); }
+    .badge-neutral { background: var(--sw-bg-subtle); color: var(--sw-text-secondary); }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 8px;
+      width: 100%;
+      background: var(--sw-bg-subtle);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .progress-fill { height: 100%; border-radius: 9999px; transition: width 250ms ease-out; }
+    .fill-primary { background: var(--sw-primary); }
+    .fill-warning { background: var(--sw-warning-fg); }
+    .fill-danger { background: var(--sw-danger-fg); }
+    .fill-income { background: var(--sw-income-fg); }
+
+    /* Forms */
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { font-weight: 500; color: var(--sw-text-primary); }
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--sw-border-control);
+      background: var(--sw-bg-surface);
+      color: var(--sw-text-primary);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .input-group { display: flex; }
+    .input-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      background: var(--sw-bg-subtle);
+      border: 1px solid var(--sw-border-control);
+      border-right: 0;
+      border-radius: 6px 0 0 6px;
+      color: var(--sw-text-secondary);
+      font-weight: 600;
+    }
+    .input-group .input { border-radius: 0 6px 6px 0; }
+    .input-error { border-color: var(--sw-danger-fg); }
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--sw-danger-fg);
+      font-weight: 500;
+    }
+    .select[disabled] {
+      background: var(--sw-bg-disabled);
+      color: var(--sw-text-secondary);
+      cursor: not-allowed;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sw-text-muted);
+      background: var(--sw-bg-subtle);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--sw-border-subtle);
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--sw-border-subtle);
+      vertical-align: middle;
+    }
+    tr:hover td { background: var(--sw-bg-subtle); }
+    .text-right { text-align: right; }
+
+    /* Alerts & States */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+    }
+    .alert-success { background: var(--sw-income-bg); color: var(--sw-income-badge-fg); }
+    .alert-warning { background: var(--sw-warning-bg); color: var(--sw-warning-badge-fg); }
+    .alert-danger { background: var(--sw-danger-bg); color: var(--sw-danger-badge-fg); }
+    .alert-info { background: var(--sw-primary-soft); color: var(--sw-primary-text); }
+
+    .empty-state {
+      border: 1px dashed var(--sw-border-control);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+    }
+    .skeleton {
+      background: var(--sw-bg-subtle);
+      border-radius: 6px;
+      height: 16px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Swatches */
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .swatch {
+      border: 1px solid var(--sw-border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--sw-bg-surface);
+    }
+    .swatch-chip { height: 48px; }
+    .swatch-meta { padding: 8px 10px; font-size: 12px; }
+
+    /* Mobile Bottom Nav Preview */
+    .mobile-nav { display: none; }
+
+    @media (max-width: 960px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .sidebar { display: none; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 16px 16px 88px; }
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 64px;
+        background: var(--sw-bg-surface);
+        border-top: 1px solid var(--sw-border-subtle);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        z-index: 50;
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--sw-text-secondary);
+        text-decoration: none;
+        min-height: 44px;
+      }
+      .mobile-nav a.active { color: var(--sw-primary-text); font-weight: 600; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="shell">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div>
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--sw-primary-text)" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 10h18" />
+            <path d="M7 15h4" />
+          </svg>
+          <span>SpendWise</span>
+        </div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#kpi-section">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard
+          </a></li>
+          <li><a class="nav-link" href="#transactions-section">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 7h12l-3-3m3 3-3 3"/><path d="M16 17H4l3-3m-3 3 3 3"/></svg>
+            Transactions
+          </a></li>
+          <li><a class="nav-link" href="#budgets-section">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>
+            Budgets
+          </a></li>
+          <li><a class="nav-link" href="#goals-section">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-3-7h4.5a2 2 0 0 1 0 4H9"/></svg>
+            Savings Goals
+          </a></li>
+          <li><a class="nav-link" href="#forms-section">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            Reports &amp; Forms
+          </a></li>
+        </ul>
+      </div>
+      <div style="border-top: 1px solid var(--sw-border-subtle); padding-top: 12px;">
+        <div class="muted" style="font-size: 12px; padding: 0 12px 6px;">ali.student@example.com</div>
+        <a class="nav-link" href="#forms-section">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings &amp; Profile
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <!-- Top Utility Bar -->
+      <header class="topbar">
+        <div>
+          <span class="kpi-label" style="display:block;">Phase 3 Static Preview</span>
+          <strong style="font-size: 16px;">Minimalism &amp; Swiss Design System</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="badge badge-neutral">PKR &middot; Asia/Karachi</span>
+          <button id="theme-toggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+            Switch to Dark Theme
+          </button>
+          <button type="button" class="btn btn-primary btn-sm">+ Add Transaction</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content">
+        <!-- Success Banner Sample -->
+        <div class="alert alert-success" role="status">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <div><strong>Expense saved:</strong> Rs 450.00 added to <em>Food</em> (counted today, PKT).</div>
+        </div>
+
+        <!-- 1. Color Tokens -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>1. Core Color Tokens (WCAG 2.1 AA Verified)</h2>
+              <div class="muted">Light theme default, dark theme supported, muted crimson for overspending</div>
+            </div>
+          </div>
+          <div class="swatch-grid">
+            <div class="swatch">
+              <div class="swatch-chip" style="background: var(--sw-primary);"></div>
+              <div class="swatch-meta"><strong>Primary Blue</strong><br><span class="muted">#1E40AF / #2563EB</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background: var(--sw-income-fg);"></div>
+              <div class="swatch-meta"><strong>Income Emerald</strong><br><span class="muted">#047857 / #34D399</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background: var(--sw-danger-fg);"></div>
+              <div class="swatch-meta"><strong>Muted Red (Overspend)</strong><br><span class="muted">#9F2B2B / #E28080</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background: var(--sw-warning-fg);"></div>
+              <div class="swatch-meta"><strong>Warning Amber (80%)</strong><br><span class="muted">#B45309 / #FBBF24</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background: var(--sw-bg-canvas); border-bottom:1px solid var(--sw-border-subtle);"></div>
+              <div class="swatch-meta"><strong>Page Canvas</strong><br><span class="muted">#F8FAFC / #0F172A</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Dashboard KPI Strip -->
+        <section id="kpi-section">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <h1>Dashboard &mdash; December 2026</h1>
+            <span class="muted">Two net balances + separate savings (BR-4, BR-5)</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Monthly Income</div>
+              <div class="kpi-value tabular-nums income-text">Rs 45,000.00</div>
+              <div class="muted" style="font-size:12px;">Counted in December 2026</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Monthly Expenses</div>
+              <div class="kpi-value tabular-nums danger-text">Rs 28,450.00</div>
+              <div class="muted" style="font-size:12px;">Excludes 1 Upcoming row</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Monthly Net Balance</div>
+              <div class="kpi-value tabular-nums">Rs 16,550.00</div>
+              <div class="muted" style="font-size:12px;">Monthly income &minus; expenses</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">All-Time Recorded Net</div>
+              <div class="kpi-value tabular-nums">Rs 84,120.00</div>
+              <div class="muted" style="font-size:12px;">All counted dates through today</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Saved Toward Goals</div>
+              <div class="kpi-value tabular-nums" style="color: var(--sw-primary-text);">Rs 18,000.00</div>
+              <div class="muted" style="font-size:12px;">Separate; not deducted as expense</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Budgets & Savings Goals -->
+        <div class="two-col">
+          <section id="budgets-section" class="card">
+            <div class="card-header">
+              <h2>Budgets (Exact Decimal Status)</h2>
+              <span class="badge badge-neutral">Independent Limits</span>
+            </div>
+
+            <div style="display:grid; gap:16px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong>Overall Monthly Budget</strong>
+                  <span class="badge badge-income">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    Within budget
+                  </span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-primary" style="width: 71%;"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;" class="tabular-nums secondary">
+                  <span>Rs 28,450.00 of Rs 40,000.00</span>
+                  <span>71% used</span>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong>Transport (80% Threshold)</strong>
+                  <span class="badge badge-warning">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                    Approaching limit
+                  </span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-warning" style="width: 85%;"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;" class="tabular-nums secondary">
+                  <span>Rs 4,250.00 of Rs 5,000.00</span>
+                  <span>85% used</span>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong>Entertainment (Over Budget)</strong>
+                  <span class="badge badge-danger">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/></svg>
+                    Over budget
+                  </span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-danger" style="width: 100%;"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;" class="tabular-nums danger-text">
+                  <span>Rs 3,720.00 of Rs 3,000.00 (Over by Rs 720.00)</span>
+                  <span>124%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="goals-section" class="card">
+            <div class="card-header">
+              <h2>Savings Goals &amp; Chart Table Toggle</h2>
+              <button id="toggle-chart-view" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+                View as data table
+              </button>
+            </div>
+
+            <div style="padding:14px; border:1px solid var(--sw-border-subtle); border-radius:8px; margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>New Laptop Fund</strong>
+                <span class="badge badge-income">Goal complete</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill fill-income" style="width: 100%;"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:12px;" class="tabular-nums secondary">
+                <span>Saved: Rs 55,000.00 / Target: Rs 50,000.00</span>
+                <span>100% (capped)</span>
+              </div>
+              <div style="margin-top:8px;">
+                <span class="badge badge-upcoming tabular-nums">Excess saved: Rs 5,000.00</span>
+              </div>
+            </div>
+
+            <div id="chart-mock" style="border:1px solid var(--sw-border-subtle); border-radius:8px; padding:14px;">
+              <div class="muted" style="font-size:12px; margin-bottom:10px;">Category Spending Visual (Chart.js in Phase 6)</div>
+              <div style="display:grid; gap:8px; font-size:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="width:90px;">Food</span>
+                  <div style="flex:1; background:var(--sw-bg-subtle); height:10px; border-radius:4px;"><div style="width:72%; height:100%; background:#C2410C; border-radius:4px;"></div></div>
+                  <span class="tabular-nums" style="width:86px; text-align:right;">Rs 11,400.00</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="width:90px;">Rent</span>
+                  <div style="flex:1; background:var(--sw-bg-subtle); height:10px; border-radius:4px;"><div style="width:55%; height:100%; background:#0F766E; border-radius:4px;"></div></div>
+                  <span class="tabular-nums" style="width:86px; text-align:right;">Rs 8,500.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="chart-table" hidden style="border:1px solid var(--sw-border-subtle); border-radius:8px; overflow:hidden;">
+              <table>
+                <thead><tr><th>Category</th><th class="text-right">Spent</th></tr></thead>
+                <tbody>
+                  <tr><td>Food</td><td class="text-right tabular-nums">Rs 11,400.00</td></tr>
+                  <tr><td>Rent</td><td class="text-right tabular-nums">Rs 8,500.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. Transactions Table -->
+        <section id="transactions-section" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Transactions Table (Counted vs. Upcoming)</h2>
+              <div class="muted">Tabular numerals, upcoming indicator, and clear kind badges</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm">+ Add Expense</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date (PKT)</th>
+                  <th>Category</th>
+                  <th>Description / Source</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="tabular-nums">2026-12-08</td>
+                  <td>Allowance</td>
+                  <td>Monthly Family Allowance <span class="muted">&middot; Source: Parents</span></td>
+                  <td>Bank Transfer</td>
+                  <td><span class="badge badge-income">Income</span></td>
+                  <td class="text-right tabular-nums income-text">+Rs 30,000.00</td>
+                </tr>
+                <tr>
+                  <td class="tabular-nums">2026-12-08</td>
+                  <td>Food</td>
+                  <td>Campus Cafeteria Lunch</td>
+                  <td>Cash</td>
+                  <td><span class="badge badge-danger">Expense</span></td>
+                  <td class="text-right tabular-nums danger-text">-Rs 450.00</td>
+                </tr>
+                <tr>
+                  <td class="tabular-nums">2026-12-20</td>
+                  <td>Books</td>
+                  <td>Semester Textbooks (Scheduled)</td>
+                  <td>Card</td>
+                  <td>
+                    <span class="badge badge-upcoming">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                      Upcoming
+                    </span>
+                  </td>
+                  <td class="text-right tabular-nums muted">Rs 3,200.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Forms, D27 Currency Lock & UI States -->
+        <div id="forms-section" class="two-col">
+          <section class="card">
+            <h2>Form Controls &amp; D27 Currency Lock</h2>
+            <div class="field">
+              <label for="demo-amount">Amount (Error State Sample)</label>
+              <div class="input-group">
+                <span class="input-prefix">Rs</span>
+                <input id="demo-amount" class="input input-error tabular-nums" type="text" value="-50.00" aria-describedby="demo-amount-err" />
+              </div>
+              <div id="demo-amount-err" class="field-error">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                Amount must be greater than 0.00 (up to 99,999,999.99).
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="demo-currency">Preferred Currency (D27 Locked)</label>
+              <select id="demo-currency" class="select" disabled>
+                <option selected>PKR &mdash; Pakistani Rupee (Rs)</option>
+              </select>
+              <div class="alert alert-warning" style="margin-top:4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Currency changes are locked while you have transactions, budgets, or savings goals.</span>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="btn btn-primary">Save Settings</button>
+              <button type="button" class="btn btn-secondary">Cancel</button>
+              <button type="button" class="btn btn-danger">Confirm Delete</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Empty &amp; Loading States</h2>
+            <div class="empty-state" style="margin-bottom:16px;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="muted" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/></svg>
+              <strong>No budgets set for January 2027</strong>
+              <div class="muted">Budgets are created manually each month so you stay in control.</div>
+              <button type="button" class="btn btn-primary btn-sm">+ Create Overall Budget</button>
+            </div>
+
+            <div>
+              <div class="kpi-label" style="margin-bottom:8px;">Loading Skeleton Preview</div>
+              <div style="display:grid; gap:8px;">
+                <div class="skeleton" style="width:45%;"></div>
+                <div class="skeleton" style="width:100%;"></div>
+                <div class="skeleton" style="width:78%;"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation (<768px) -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <a class="active" href="#kpi-section">Dashboard</a>
+    <a href="#transactions-section">Transactions</a>
+    <a href="#budgets-section">Budgets</a>
+    <a href="#goals-section">Goals</a>
+    <a href="#forms-section">More</a>
+  </nav>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      themeBtn.addEventListener('click', function () {
+        const isDark = root.classList.toggle('dark');
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeBtn.textContent = isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+      });
+
+      const chartBtn = document.getElementById('toggle-chart-view');
+      const chartMock = document.getElementById('chart-mock');
+      const chartTable = document.getElementById('chart-table');
+      chartBtn.addEventListener('click', function () {
+        const showingTable = !chartTable.hidden;
+        chartTable.hidden = showingTable;
+        chartMock.hidden = !showingTable;
+        chartBtn.setAttribute('aria-pressed', String(!showingTable));
+        chartBtn.textContent = showingTable ? 'View as data table' : 'View as chart';
+      });
+    })();
+  </script>
+</body>
+</html>
